@@ -158,7 +158,7 @@ func (c *Cache) replan(ctx context.Context) {
 // fetchedAhead says an entry's stream is worth downloading ahead: a server's,
 // unless it plays from another library's copy.
 func (c *Cache) fetchedAhead(ctx context.Context, t source.Track) bool {
-	return c.cfg.Libraries.Server(t.Library) && !c.isExcluded(t.Ref()) && !c.cfg.Libraries.PlaysCopy(ctx, t)
+	return c.cfg.Libraries.Cacheable(t.Library) && !c.isExcluded(t.Ref()) && !c.cfg.Libraries.PlaysCopy(ctx, t)
 }
 
 // allowedCount applies the metered rule to the prefetch.

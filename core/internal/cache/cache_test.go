@@ -270,11 +270,13 @@ func setup(t *testing.T, dir string, libCfg map[string]any, prep func(e *env)) *
 		return &plain{&server{lib: lib, url: srv.URL, catalog: cat}}, nil
 	}, "syncing": func(lib source.Library, _ source.Env) (source.Source, error) {
 		return syncing{&server{lib: lib, url: srv.URL, catalog: cat}}, nil
+	}, "provider": func(lib source.Library, _ source.Env) (source.Source, error) {
+		return &providerServer{server: &server{lib: lib, url: srv.URL, catalog: cat}}, nil
 	}, "online": func(lib source.Library, _ source.Env) (source.Source, error) {
 		s := &server{lib: lib, url: srv.URL, catalog: cat}
 		return &online{remote: s, s: s}, nil
 	}}
-	m := library.NewManager(store, reg, source.Env{Secrets: noSecrets{}})
+	m := library.NewManager(store, reg, source.Env{Secrets: noSecrets{}, StateDir: filepath.Dir(libraryDB)})
 	t.Cleanup(m.Close)
 	if libCfg == nil {
 		libCfg = map[string]any{}

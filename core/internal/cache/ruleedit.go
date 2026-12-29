@@ -40,7 +40,7 @@ func (c *Cache) rules(ctx context.Context, libID string) ([]Rule, source.Source,
 	if err != nil {
 		return nil, nil, false
 	}
-	if _, remote := src.(source.Pinger); !remote {
+	if !c.cfg.Libraries.Cacheable(libID) {
 		return nil, nil, false
 	}
 	c.mu.Lock()

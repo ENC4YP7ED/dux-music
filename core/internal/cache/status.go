@@ -188,7 +188,7 @@ func (c *Cache) Status(ctx context.Context) (Status, error) {
 		return st, err
 	}
 	for _, info := range infos {
-		if !slices.Contains(info.Capabilities, source.CapPing) {
+		if !slices.Contains(info.Capabilities, source.CapPing) || slices.Contains(info.Capabilities, source.CapPlayback) {
 			continue
 		}
 		u := usageOf[info.ID]

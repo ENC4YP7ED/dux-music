@@ -485,6 +485,10 @@ func (m *Manager) List(ctx context.Context) ([]Info, error) {
 		case !lib.Enabled:
 			info.Capabilities = off[lib.ID]
 		}
+		if _, ok := lib.Config[source.ConfigPlaybackProfile]; !built && ok {
+			// Keep protected media out of offline rules even while disabled.
+			info.Capabilities = append(slices.Clone(info.Capabilities), source.CapPlayback)
+		}
 		for _, x := range addressNotices(lib.Config) {
 			info.Notices = append(info.Notices, x.Message)
 			info.NoticeCodes = append(info.NoticeCodes, x)
@@ -579,6 +583,15 @@ func (m *Manager) Server(id string) bool {
 	}
 	_, ok := src.(source.Pinger)
 	return ok
+}
+
+// Cacheable is used on every queue change, without waiting for a source
+// to connect. A provider with its own player has no media file to fetch.
+func (m *Manager) Cacheable(id string) bool {
+	src, _ := m.get(id)
+	_, server := src.(source.Pinger)
+	_, playback := src.(source.Playback)
+	return server && !playback
 }
 
 // Cached says whether a track has a copy in the offline cache, with the

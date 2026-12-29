@@ -27,6 +27,12 @@ func (l Library) PlaybackProfile(state string) string {
 	return filepath.Join(dir, slot)
 }
 
+// A refresh from a previous sign-in must never replace a new grant.
+func (l Library) PlaybackKey() string {
+	slot, _ := l.Config[ConfigPlaybackProfile].(string)
+	return "playback:" + slot
+}
+
 // Playback is for sources that render their own audio. Play returns nil
 // only at the end of the item. The source must stop when ctx is canceled.
 type Playback interface {

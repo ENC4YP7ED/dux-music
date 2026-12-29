@@ -450,3 +450,25 @@ func (e *env) exclude(t *testing.T, id string) {
 	defer e.c.mu.Unlock()
 	e.c.excluded[source.Ref{Library: e.lib, ID: id}] = true
 }
+
+type providerServer struct {
+	*server
+	source.Playback
+}
+
+func TestProviderPlaybackStaysOutOfTheCache(t *testing.T) {
+	e := setup(t, "", nil, nil)
+	ctx := t.Context()
+	account := source.Library{Config: map[string]any{source.ConfigPlaybackProfile: "paired"}}
+	lib, err := e.m.Add(ctx, "provider", "Music", account.Config, map[string]string{account.PlaybackKey(): "test"})
+	require.NoError(t, err)
+	song := source.Track{ID: "one", Library: lib.ID}
+	assert.True(t, e.c.fetchedAhead(ctx, source.Track{ID: "two", Library: e.lib}))
+	assert.False(t, e.c.fetchedAhead(ctx, song))
+	assert.Error(t, e.c.Keep(ctx, []source.Ref{song.Ref()}, true))
+	assert.Error(t, e.c.AddRule(ctx, lib.ID, Rule{Kind: KindEverything}))
+	state, err := e.c.Status(ctx)
+	require.NoError(t, err)
+	require.Len(t, state.Libraries, 1)
+	assert.Equal(t, e.lib, state.Libraries[0].Library)
+}

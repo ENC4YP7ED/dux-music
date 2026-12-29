@@ -70,6 +70,10 @@ func (m *Manager) AddWithID(ctx context.Context, id, kind, name string, config m
 		return source.Library{}, err
 	}
 	_ = probe.Close()
+	if _, ok := probe.(source.Playback); ok && (lib.PlaybackProfile(m.env.StateDir) == "" || secrets[lib.PlaybackKey()] == "") {
+		m.dropSecrets(lib.ID)
+		return source.Library{}, errors.New("use subscription.connect to authorize this music library")
+	}
 	if err := m.addChecked(ctx, lib); err != nil {
 		m.dropSecrets(lib.ID)
 		return source.Library{}, err
@@ -248,6 +252,11 @@ func (m *Manager) Remove(ctx context.Context, id string) error {
 		}
 	}
 	m.removeCovers(id)
+	if dir := source.PlaybackDir(m.env.StateDir, id); dir != "" {
+		if err := os.RemoveAll(dir); err != nil {
+			log.Warnf("library %s: could not remove the playback profile: %v", id, err)
+		}
+	}
 	return m.env.Secrets.Delete(id)
 }
 
