@@ -24,8 +24,9 @@ Dux Music is a music player for Linux in the look and feel of [Dux Shell](https:
 
 ## Why Dux Music
 
-- **One library from everywhere.** Folders on disk, Navidrome, Subsonic, Jellyfin and YouTube Music side by side, bringing together all your music in one app.
+- **One library from everywhere.** Folders on disk, Navidrome, Subsonic, Jellyfin, YouTube Music, Spotify and Apple Music side by side, bringing together all your music in one app.
 - **Your own file first.** A streamed song that is also on disk or on your server plays from there, and its menu lets you pick.
+- **[Spotify and Apple Music](docs/SUBSCRIPTIONS.md).** Sync saved music, browse playlists and search the catalog. Play songs in the same queue as local tracks. Experimental, with separate setup for each service.
 - **YouTube Music.** Your saved library, Discover, New from followed artists, live artist pages, radio and lyrics, with an account or without one. AI-generated music is hidden unless you turn that off.
 - **Music you keep.** Cache servers and YouTube Music for offline playback, or download any album, playlist or artist as tagged files into your own folders.
 - **Goes on where another device stopped.** With a (Open)Subsonic server that keeps the play queue, Home offers the queue left on another device.
@@ -178,6 +179,8 @@ Optional, picked up when installed:
 | A Secret Service keyring (GNOME Keyring, KeePassXC) | Saved server passwords and sign-in tokens |
 | PipeWire with WirePlumber | Several outputs, the equalizer, system volume |
 | ffmpeg | Loudness and silence measurement, lyrics timing |
+| [Spotify Soloist](docs/SUBSCRIPTIONS.md#spotify) | Spotify Premium playback |
+| [PyQt6 with Qt WebEngine](docs/SUBSCRIPTIONS.md#apple-music) | Apple Music sign-in and MusicKit playback |
 | yt-dlp | YouTube Music tracks YouTube won't stream directly |
 | Deno | Lets yt-dlp read YouTube's player |
 | [cast-helper](https://github.com/Conava/cast-helper) 0.5.0 or newer | Casting to Chromecast, DLNA and Sonos devices |
@@ -198,8 +201,9 @@ Dux Music talks to the servers you add and, for the features below, to a few ser
 | Service | When | What is sent | Why |
 |---|---|---|---|
 | Your Subsonic or Jellyfin server | While the source exists | Your login, requests and the plays of its tracks; to (Open)Subsonic also the queue of that server's tracks and the position (Sync play queue, on by default) | Browse, stream, sync, scrobble and continue on another device |
+| Spotify or Apple Music | After connecting that source, with online search and discovery controlled in Privacy | Library and playlist requests, search terms, artist and track names for discovery, artwork and playback requests | Sync, search and play [subscription music](docs/SUBSCRIPTIONS.md) |
 | YouTube Music | Once you add it | Requests, with your session when signed in; searches and streams go without it | Library, Home shelves, search, suggestions while typing and streams |
-| YouTube Music | Improved discovery (on in a new installation, after the notice) | Titles and artists of local and server songs, and followed artists of files and servers | Finding new music |
+| Enabled online catalogs | Improved discovery (on in a new installation, after the notice) | Titles and artists of local and server songs, and followed artists of files and servers | Finding new music |
 | Services of followed artists | Check for new releases (on by default, after the notice) | Requests for each followed artist's releases | New releases |
 | MusicBrainz, Wikidata, Wikipedia, fanart.tv (with your own key) | Artist information (on by default, after the notice) | The artist's name | Biography and pictures |
 | ListenBrainz, MusicBrainz | Similar artists for suggestions (on by default, after the notice) | The artist's MusicBrainz id or name | Suggestions and genres |

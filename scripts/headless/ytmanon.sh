@@ -120,13 +120,13 @@ wait_until "songs on the full search page" 30 propq_is True CatalogSearchPage it
 settle 1
 shot anon-search-page
 
-# with YouTube Music search off an empty result says so and leads to the switch
+# with online search off an empty result says so and leads to the switch
 rpc settings.set '{"onlineSearch":false}' >/dev/null
 ui go search
 ui focusSearch
 wtype -M ctrl -k a -m ctrl
 wtype zzqx
-search_off() { [ "$(ask mainShown "YouTube Music search is off." | tr -d '\n')" -gt 0 ]; }
+search_off() { [ "$(ask mainShown "Online search is off." | tr -d '\n')" -gt 0 ]; }
 wait_until "the empty result to say search is off" 15 search_off
 settle 1
 shot anon-search-off
@@ -135,7 +135,7 @@ wait_until "the Privacy page" 10 ask_is online settingsPage
 settle 1.5
 ui closeSettings
 rpc settings.set '{"onlineSearch":true}' >/dev/null
-wait_until "the hint to go" 10 ask_is 0 mainShown "YouTube Music search is off."
+wait_until "the hint to go" 10 ask_is 0 mainShown "Online search is off."
 
 # 3. an artist page: top songs, its albums and the dimmed Subscribe button
 aurora=UCheadlessAurora0001

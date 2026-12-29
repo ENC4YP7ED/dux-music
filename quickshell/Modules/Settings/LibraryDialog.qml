@@ -12,9 +12,10 @@ import Quickshell
 WindowDialog {
     id: root
 
-    // "kinds", "folder", "server", "login" or "offer"
+    // "kinds", "folder", "server", "subscription", "login" or "offer"
     property string step: "kinds"
     property string kind: ""
+    property string renewId: ""
     property var folders: []
     property bool subfolders: true
     // the reason Add is disabled shows only after the first edit or a submit attempt
@@ -41,7 +42,6 @@ WindowDialog {
     readonly property bool addedListed: addedLibrary !== "" && CatalogService.library(addedLibrary) !== null
     onAddedListedChanged: Qt.callLater(tryOffer)
 
-    // the kind cards sit in one row at this width; narrower windows clamp it
     readonly property real wideWidth: 600
     readonly property var serverKinds: cards.serverKinds
     readonly property var sessionKind: OnlineCatalogService.sessionKinds.find(k => k.kind === kind) ?? null
@@ -50,6 +50,8 @@ WindowDialog {
         if (adding)
             return false;
         switch (step) {
+        case "subscription":
+            return serviceKey.text.trim() !== "" && (kind !== "spotify" || clientId.text.trim() !== "");
         case "folder":
             return folders.length > 0 || !FilesService.sandboxed && folderField.text.trim() !== "";
         case "server":
@@ -71,6 +73,7 @@ WindowDialog {
 
     // kind: "" for the cards, else a library kind to start at
     function add(kind) {
+        renewId = "";
         refusal = "";
         opened = true;
         const choice = cards.choices.find(c => c.kind === kind || c.step === "server" && serverKinds.indexOf(kind) >= 0);
@@ -78,6 +81,15 @@ WindowDialog {
             choose(choice, kind);
         else
             showKinds();
+    }
+
+    function signInAgain(library) {
+        opened = true;
+        choose({
+            "step": "subscription",
+            "kind": library.kind
+        }, library.kind);
+        renewId = library.id;
     }
 
     function showKinds() {
@@ -95,6 +107,9 @@ WindowDialog {
         step = choice.step;
         nameField.text = "";
         switch (step) {
+        case "subscription":
+            (kind === "spotify" ? clientId : serviceKey).forceActiveFocus();
+            return;
         case "folder":
             folders = [];
             subfolders = true;
@@ -158,6 +173,10 @@ WindowDialog {
 
     // a reply still on its way no longer belongs to what shows
     function dropAdd() {
+        if (adding && step === "subscription")
+            DaemonBridge.call("subscription.cancel", {}, null);
+        serviceKey.text = "";
+        clientId.text = "";
         addTicket++;
         seedable = false;
         adding = false;
@@ -191,6 +210,9 @@ WindowDialog {
         if (!canSubmit)
             return;
         switch (step) {
+        case "subscription":
+            commit();
+            return;
         case "folder":
             if (!FilesService.sandboxed && folderField.text.trim() !== "")
                 addFolder(folderField.text);
@@ -241,6 +263,15 @@ WindowDialog {
             }
         };
         switch (step) {
+        case "subscription":
+            DaemonBridge.call("subscription.connect", {
+                "kind": kind,
+                "library": renewId,
+                "clientId": clientId.text.trim(),
+                "password": serviceKey.text.trim()
+            }, done, 250000);
+            serviceKey.text = "";
+            return;
         case "folder":
             CatalogService.addLocalLibrary(nameField.text.trim(), folders, subfolders, done);
             return;
@@ -280,6 +311,8 @@ WindowDialog {
     maximumHeight: parent ? parent.height - Theme.spacingXL * 2 : Infinity
     title: {
         switch (step) {
+        case "subscription":
+            return PlayerService.kindLabel(kind);
         case "folder":
             return I18n.tr("Add music folder", "add library dialog title for a folder library");
         case "server":
@@ -437,6 +470,42 @@ WindowDialog {
         }
     }
 
+    StyledText {
+        width: parent.width
+        visible: root.step === "subscription"
+        font.pixelSize: Theme.fontSizeMedium
+        color: Theme.surfaceVariantText
+        wrapMode: Text.WordWrap
+        text: {
+            if (root.kind === "spotify")
+                return root.adding ? I18n.tr("Allow library access in Spotify, then select Dux Music under Connect to a device.", "Spotify pairing instructions") : I18n.tr("Install Soloist and register http://127.0.0.1:43828/callback in the Spotify developer dashboard. Playback requires Premium.", "Spotify setup");
+            return root.adding ? I18n.tr("Authorize Dux Music in the Apple Music sign-in window.", "MusicKit sign in") : I18n.tr("Use a MusicKit developer token, then sign in with Apple. Playback requires an Apple Music subscription.", "Apple Music setup");
+        }
+    }
+
+    DTextField {
+        id: clientId
+        objectName: "spotifyClientId"
+        width: parent.width
+        visible: root.step === "subscription" && root.kind === "spotify"
+        enabled: !root.adding
+        outlined: true
+        labelText: I18n.tr("Spotify client ID", "public Spotify application identifier")
+        onTextChanged: root.refusal = ""
+    }
+
+    DTextField {
+        id: serviceKey
+        objectName: "subscriptionKey"
+        width: parent.width
+        visible: root.step === "subscription"
+        enabled: !root.adding
+        outlined: true
+        labelText: root.kind === "spotify" ? I18n.tr("Soloist API key", "Spotify setup") : I18n.tr("Apple Music developer token", "MusicKit setup")
+        echoMode: TextInput.Password
+        onTextChanged: root.refusal = ""
+    }
+
     DTextField {
         id: nameField
         width: parent.width
@@ -573,7 +642,7 @@ WindowDialog {
     actions: [
         DButton {
             text: I18n.tr("Back", "dialog button that returns to the previous step")
-            visible: root.step === "folder" || root.step === "server" || root.step === "login" && sessionIn.step !== "signed"
+            visible: root.step === "subscription" && root.renewId === "" || root.step === "folder" || root.step === "server" || root.step === "login" && sessionIn.step !== "signed"
             enabled: !root.adding
             backgroundColor: "transparent"
             textColor: Theme.primary
@@ -615,10 +684,12 @@ WindowDialog {
                     return I18n.tr("Done", "add pages step, adds the pages switched on");
                 if (root.step === "server" && signIn.atAddress)
                     return signIn.stage === "error" ? I18n.tr("Try again", "library action that checks an unavailable library again") : I18n.tr("Continue", "add server dialog, checks the address");
+                if (root.step === "subscription" && root.renewId !== "")
+                    return I18n.tr("Sign in again", "library action that signs in to an expired library");
                 return I18n.tr("Add", "dialog confirm button");
             }
             reserveText: root.step === "server" ? I18n.tr("Try again", "library action that checks an unavailable library again") : ""
-            visible: root.step === "folder" || root.step === "offer" || root.step === "server" && !signIn.quickMode || root.step === "login" && sessionIn.step === "signed"
+            visible: root.step === "subscription" || root.step === "folder" || root.step === "offer" || root.step === "server" && !signIn.quickMode || root.step === "login" && sessionIn.step === "signed"
             enabled: root.canSubmit
             busy: root.adding || root.step === "server" && (signIn.savePending || signIn.checking)
             onClicked: root.save()

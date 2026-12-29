@@ -45,7 +45,7 @@ ItemMenu {
     // A pending pick has no id yet: it is neither kept nor saved.
     readonly property var known: touched ? tracks.filter(Transfer.hasId) : []
     // only server tracks have a copy to keep
-    readonly property var keepable: known.filter(t => CatalogService.isRemote(t.library))
+    readonly property var keepable: known.filter(t => CatalogService.cacheable(t.library))
     // how many of keepable are kept by hand and how many only a rule holds
     readonly property var keepState: Transfer.keepCounts(keepable.map(t => TransferService.keepTrack(t)))
     readonly property bool allKept: keepable.length > 0 && keepState.kept + keepState.held >= keepable.length

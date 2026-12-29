@@ -19,13 +19,19 @@ Column {
     readonly property bool online: inForm || !OnlineServices.off
     readonly property bool recording: settings.recordHistory === true
     readonly property var infoNames: Online.serviceNames(SettingsService.artistInfo.providers ?? [])
-    readonly property string infoServices: infoNames.length < 2 ? infoNames.join("") : I18n.tr("%1 and %2", "the last two names of a list, %1 is the names before").arg(infoNames.slice(0, -1).join(", ")).arg(infoNames[infoNames.length - 1])
+    readonly property string infoServices: serviceNames(infoNames)
+    readonly property string searchServices: serviceNames(OnlineCatalogService.catalogLibraries.map(l => CatalogService.kindLabel(l.kind)))
+    readonly property string catalogFirst: I18n.tr("Add an online music source first.", "why catalog search and discovery need a source")
     readonly property string onlineFirst: I18n.tr("Turn on online services first.", "why a setting of an online service is disabled")
     readonly property string serviceFirst: I18n.tr("Add a YouTube Music source first.", "why a setting of the online service is hidden")
     readonly property string lyricsSent: I18n.tr("Sends title, artist and length to lyrics providers.", "online lyrics setting description")
     readonly property string artistInfoSent: SettingsService.artistInfoKnown ? I18n.tr("Sends artist names to %1.", "artist info setting description, %1 lists online services").arg(infoServices) : PlayerService.unavailableText
 
     readonly property string skipSent: I18n.tr("Asks SponsorBlock about played music videos.", "skip parts without music setting description")
+
+    function serviceNames(names) {
+        return names.length < 2 ? names.join("") : I18n.tr("%1 and %2", "the last two names of a list, %1 is the names before").arg(names.slice(0, -1).join(", ")).arg(names[names.length - 1]);
+    }
 
     function focusFirst() {
         (searchRow.visible ? searchRow : lyricsRow).forceActiveFocus();
@@ -61,10 +67,10 @@ Column {
             objectName: root.rowName("choiceOnlineSearch", "onlineSearchRow")
             enabled: root.online
             visible: OnlineServices.searchable && SettingsService.has("onlineSearch")
-            unavailableReason: root.serviceFirst
+            unavailableReason: root.catalogFirst
             iconName: "search"
-            text: I18n.tr("YouTube Music in search", "setting: show the online catalog's results in search")
-            description: root.online ? I18n.tr("Sends search words to YouTube Music.", "online search setting description") : root.onlineFirst
+            text: I18n.tr("Search online catalogs", "setting: show the online catalog's results in search")
+            description: root.online ? I18n.tr("Sends search terms to %1.", "online search setting description, %1 is the list of enabled services").arg(root.searchServices) : root.onlineFirst
             checked: UiConfig.onlineSearchOn
             onToggled: value => UiConfig.setOnlineSearch(value)
         }
@@ -138,7 +144,7 @@ Column {
             iconName: "travel_explore"
             text: I18n.tr("Improved discovery", "setting: use every source to find new music online")
             keywords: "discover recommendations suggestions"
-            description: !OnlineServices.searchable ? root.serviceFirst : root.online ? I18n.tr("Looks up artists and songs from all sources online to find new music.", "improved discovery setting description") : root.onlineFirst
+            description: !OnlineServices.searchable ? root.catalogFirst : root.online ? I18n.tr("Looks up artists and songs from all sources online to find new music.", "improved discovery setting description") : root.onlineFirst
             checked: OnlineServices.searchable && root.settings.discoverAllSources === true
             onToggled: value => SettingsService.setSetting("discoverAllSources", value)
         }

@@ -19,7 +19,7 @@ WindowDialog {
     readonly property bool adding: rule === null
     readonly property bool limited: kind === "played" || kind === "mostPlayed"
     // the edited rule's own library stays a choice while it is turned off
-    readonly property var scopeLibraries: CatalogService.libraries.filter(l => l.id === (rule?.library ?? "") || (l.enabled && CatalogService.isRemote(l.id) && (CacheService.ruleCapability(kind) === "" || CatalogService.hasCapability(l.id, CacheService.ruleCapability(kind)))))
+    readonly property var scopeLibraries: CatalogService.libraries.filter(l => l.id === (rule?.library ?? "") || (l.enabled && CatalogService.cacheable(l.id) && (CacheService.ruleCapability(kind) === "" || CatalogService.hasCapability(l.id, CacheService.ruleCapability(kind)))))
     readonly property real gigabyte: 1e9
     readonly property real number: Number(field.text.trim().replace(",", "."))
     // scopes that already hold another rule of this kind; the daemon keeps one per scope

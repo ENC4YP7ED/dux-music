@@ -576,7 +576,7 @@ Item {
 
                 StyledText {
                     width: parent.width
-                    text: I18n.tr("YouTube Music search is off.", "search page empty result: the online results are switched off")
+                    text: I18n.tr("Online search is off.", "search page empty result: the online results are switched off")
                     font.pixelSize: Theme.fontSizeMedium
                     color: Theme.surfaceVariantText
                     horizontalAlignment: Text.AlignHCenter

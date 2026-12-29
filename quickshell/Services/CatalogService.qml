@@ -254,6 +254,10 @@ Singleton {
         return hasCapability(libraryId, "ping");
     }
 
+    function cacheable(libraryId) {
+        return isRemote(libraryId) && !hasCapability(libraryId, "providerPlayback");
+    }
+
     function kindLabel(kind) {
         switch (kind) {
         case "local":
@@ -262,6 +266,10 @@ Singleton {
             return I18n.tr("Subsonic", "library kind option");
         case "jellyfin":
             return I18n.tr("Jellyfin", "library kind option");
+        case "spotify":
+            return I18n.tr("Spotify", "library kind option");
+        case "applemusic":
+            return I18n.tr("Apple Music", "library kind option");
         case "ytmusic":
             return I18n.tr("YouTube Music", "library kind option");
         }

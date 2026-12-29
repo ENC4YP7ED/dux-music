@@ -172,13 +172,13 @@ Singleton {
         const kept = rules.some(r => r.kind === kind && r.id === raw);
         if (lib === "")
             return {
-                "shown": CatalogService.libraries.some(l => CatalogService.isRemote(l.id)),
+                "shown": CatalogService.libraries.some(l => CatalogService.cacheable(l.id)),
                 "kept": kept,
                 "blocker": ""
             };
         const everything = rules.some(r => r.kind === "everything") && CatalogService.hasCapability(lib, "browse");
         return {
-            "shown": CatalogService.isRemote(lib) && (CatalogService.hasCapability(lib, ruleCapability(kind)) || CatalogService.hasCapability(lib, "onlineCatalog")),
+            "shown": CatalogService.cacheable(lib) && (CatalogService.hasCapability(lib, ruleCapability(kind)) || CatalogService.hasCapability(lib, "onlineCatalog")),
             "kept": kept || everything,
             "blocker": everything ? I18n.tr("All of %1 is cached", "why Add to cache is locked on, %1 is the library").arg(CatalogService.libraryName(lib)) : ""
         };

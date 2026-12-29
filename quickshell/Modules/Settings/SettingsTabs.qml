@@ -12,9 +12,9 @@ Singleton {
             "group": 0,
             "accent": "green",
             "label": I18n.tr("Sources", "the music sources: page, settings tab, section, Library tab, folder path"),
-            "hint": I18n.tr("Folders and servers", "settings sidebar tab hint"),
+            "hint": I18n.tr("Folders and music services", "settings sidebar tab hint"),
             "icon": "library_music",
-            "keywords": "library libraries"
+            "keywords": "library libraries server spotify apple music musickit soloist"
         },
         {
             "id": "downloads",

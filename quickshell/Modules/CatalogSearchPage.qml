@@ -160,7 +160,7 @@ Item {
             width: status.width
             visible: root.off
             iconName: "search_off"
-            text: I18n.tr("Turn on YouTube Music in search first.", "why the online search page is empty")
+            text: I18n.tr("Turn on online search first.", "why the online search page is empty")
             actionText: I18n.tr("Settings", "navigation rail entry")
             actionIcon: "settings"
             onActionClicked: !SettingsService.servicesSeen && !SettingsService.searchAllowed ? Router.askServices() : Router.openSettings("online")

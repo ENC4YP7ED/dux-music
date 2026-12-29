@@ -826,6 +826,13 @@
     "comment": ""
   },
   {
+    "term": "Add an online music source first.",
+    "translation": "",
+    "context": "why catalog search and discovery need a source",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Add anyway",
     "translation": "",
     "context": "add a track to a playlist although it has it already",
@@ -1218,6 +1225,13 @@
     "comment": ""
   },
   {
+    "term": "Allow library access in Spotify, then select Dux Music under Connect to a device.",
+    "translation": "",
+    "context": "Spotify pairing instructions",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Allow volume above 100%",
     "translation": "",
     "context": "playback setting",
@@ -1407,6 +1421,20 @@
     "comment": ""
   },
   {
+    "term": "Apple Music",
+    "translation": "",
+    "context": "library kind option",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Apple Music developer token",
+    "translation": "",
+    "context": "MusicKit setup",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Approve Dux Music on Last.fm",
     "translation": "",
     "context": "Last.fm sign-in step",
@@ -1515,6 +1543,13 @@
     "term": "Audio playback",
     "translation": "",
     "context": "about page credit",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Authorize Dux Music in the Apple Music sign-in window.",
+    "translation": "",
+    "context": "MusicKit sign in",
     "reference": "",
     "comment": ""
   },
@@ -4732,7 +4767,7 @@
     "comment": ""
   },
   {
-    "term": "Folders and servers",
+    "term": "Folders and music services",
     "translation": "",
     "context": "settings sidebar tab hint",
     "reference": "",
@@ -5334,6 +5369,13 @@
     "comment": ""
   },
   {
+    "term": "Install Soloist and register http://127.0.0.1:43828/callback in the Spotify developer dashboard. Playback requires Premium.",
+    "translation": "",
+    "context": "Spotify setup",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Installed",
     "translation": "",
     "context": "about page: a component is installed",
@@ -5607,6 +5649,13 @@
     "comment": ""
   },
   {
+    "term": "Library songs and playlists",
+    "translation": "",
+    "context": "Apple Music source card",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Light",
     "translation": "",
     "context": "theme mode",
@@ -5631,6 +5680,13 @@
     "term": "Lightning",
     "translation": "",
     "context": "custom page icon choice",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Liked songs, albums and playlists",
+    "translation": "",
+    "context": "Spotify source card",
     "reference": "",
     "comment": ""
   },
@@ -6967,7 +7023,7 @@
   {
     "term": "Online search is off.",
     "translation": "",
-    "context": "import check page: only the libraries were searched",
+    "context": "import check page: only the libraries were searched | search page empty result: the online results are switched off",
     "reference": "",
     "comment": ""
   },
@@ -8841,6 +8897,13 @@
     "comment": ""
   },
   {
+    "term": "Search online catalogs",
+    "translation": "",
+    "context": "setting: show the online catalog's results in search",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Search playlists",
     "translation": "",
     "context": "Playlists page search field",
@@ -9009,9 +9072,9 @@
     "comment": ""
   },
   {
-    "term": "Sends search words to YouTube Music.",
+    "term": "Sends search terms to %1.",
     "translation": "",
-    "context": "online search setting description",
+    "context": "online search setting description, %1 is the list of enabled services",
     "reference": "",
     "comment": ""
   },
@@ -9590,6 +9653,13 @@
     "comment": ""
   },
   {
+    "term": "Soloist API key",
+    "translation": "",
+    "context": "Spotify setup",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Some tracks couldn't be loaded",
     "translation": "",
     "context": "toast when a playlist of an online library loaded only in part",
@@ -9726,6 +9796,20 @@
     "term": "Speed dial",
     "translation": "",
     "context": "home shelf of shuffle and pinned entries",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Spotify",
+    "translation": "",
+    "context": "library kind option",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Spotify client ID",
+    "translation": "",
+    "context": "public Spotify application identifier",
     "reference": "",
     "comment": ""
   },
@@ -10731,13 +10815,6 @@
     "comment": ""
   },
   {
-    "term": "Turn on YouTube Music in search first.",
-    "translation": "",
-    "context": "why the online search page is empty",
-    "reference": "",
-    "comment": ""
-  },
-  {
     "term": "Turn on an account on the Scrobbling page first.",
     "translation": "",
     "context": "why a library's scrobbling setting is unavailable",
@@ -10755,6 +10832,13 @@
     "term": "Turn on listening history first.",
     "translation": "",
     "context": "why the suggestion activity switch is disabled",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Turn on online search first.",
+    "translation": "",
+    "context": "why the online search page is empty",
     "reference": "",
     "comment": ""
   },
@@ -10888,6 +10972,13 @@
     "term": "Up to 130%. Loud tracks may distort.",
     "translation": "",
     "context": "playback setting description",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Use a MusicKit developer token, then sign in with Apple. Playback requires an Apple Music subscription.",
+    "translation": "",
+    "context": "Apple Music setup",
     "reference": "",
     "comment": ""
   },
@@ -11357,20 +11448,6 @@
     "term": "YouTube Music history turned off",
     "translation": "",
     "context": "toast when the app stops reporting plays by itself",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "YouTube Music in search",
-    "translation": "",
-    "context": "setting: show the online catalog's results in search",
-    "reference": "",
-    "comment": ""
-  },
-  {
-    "term": "YouTube Music search is off.",
-    "translation": "",
-    "context": "search page empty result: the online results are switched off",
     "reference": "",
     "comment": ""
   },

@@ -6,8 +6,10 @@ import qs.Services
 import qs.DCommon.Widgets
 
 // The kind cards of the add library flow: one per way to add a library, a kind that allows one library greys out once it has one.
-Row {
+Flow {
     id: root
+
+    readonly property int columns: Math.max(1, Math.min(3, cards.count, Math.floor(width / (Theme.buttonHeightM * 3))))
 
     // the user picked a card that isn't taken
     signal chosen(var choice)
@@ -48,6 +50,18 @@ Row {
                 "taken": (k.single ?? false) && PlayerService.libraries.some(l => l.kind === k.kind)
             });
         }
+        for (const service of ["spotify", "applemusic"]) {
+            if (PlayerService.libraryKinds.indexOf(service) < 0)
+                continue;
+            out.push({
+                "step": "subscription",
+                "kind": service,
+                "icon": service === "spotify" ? "graphic_eq" : "music_note",
+                "label": PlayerService.kindLabel(service),
+                "note": service === "spotify" ? I18n.tr("Liked songs, albums and playlists", "Spotify source card") : I18n.tr("Library songs and playlists", "Apple Music source card"),
+                "taken": PlayerService.libraries.some(l => l.kind === service)
+            });
+        }
         return out;
     }
 
@@ -75,8 +89,10 @@ Row {
         id: card
 
         required property var modelData
+        required property int index
+        readonly property int rowSize: Math.min(root.columns, cards.count - Math.floor(index / root.columns) * root.columns)
 
-        implicitHeight: cardContent.height + Theme.spacingXL * 2
+        implicitHeight: cardContent.height + Theme.spacingL * 2
         text: modelData.label
         objectName: "kindCard-" + modelData.kind
         enabled: !modelData.taken
@@ -87,7 +103,7 @@ Row {
         Column {
             id: cardContent
             x: Theme.spacingL
-            y: Theme.spacingXL
+            y: Theme.spacingL
             width: card.width - Theme.spacingL * 2
             spacing: Theme.spacingXS
             opacity: card.modelData.taken ? Theme.disabledOpacity : 1
@@ -151,7 +167,7 @@ Row {
         onItemRemoved: root.refit()
 
         KindCard {
-            width: (root.width - root.spacing * (cards.count - 1)) / Math.max(1, cards.count)
+            width: Math.floor((root.width - root.spacing * (rowSize - 1)) / rowSize)
             height: root.cardHeight
             onImplicitHeightChanged: root.refit()
             // clicked() still reaches a disabled card from code and accessibility tools

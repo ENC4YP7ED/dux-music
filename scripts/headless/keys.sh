@@ -423,10 +423,27 @@ expect "down far into a group scrolls the page" "$(awk -v o="$(ask offset | tr -
 expect "the focused row is in view" "$(ask focusInView | tr -d '\n')" true
 shot keys-scrolled
 
+# Typing a service key keeps player shortcuts inside the dialog.
+ui pref settingsWindow '"inline"'
+for kind in spotify applemusic; do
+    s=$(state)
+    ui addLibrary "$kind"
+    settle 1.5
+    expect "$kind waits for the account fields" "$(ask rect addLibraryAdd | cut -d' ' -f5)" false
+    if [ "$kind" = spotify ]; then
+        key -k a -k Tab
+    fi
+    key -k f -k space
+    expect "$kind accepts keyboard input" "$(ask rect addLibraryAdd | cut -d' ' -f5)" true
+    expect "$kind keeps Space in the field" "$(state)" "$s"
+    key -k Escape
+    expect "$kind closes on Escape" "$(ask rect subscriptionKey)" ""
+    key -k Escape
+done
+
 # inline settings take the keys: Space types in their search field, Escape clears it, then closes them
 dp play "$W/music" >/dev/null
 settle 1
-ui pref settingsWindow '"inline"'
 ui settings general
 settle 1.5
 s=$(state)

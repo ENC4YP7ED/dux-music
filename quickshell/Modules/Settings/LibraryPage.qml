@@ -23,6 +23,13 @@ Column {
         }
     }
     OnDemand {
+        id: subscriptionDialog
+
+        LibraryDialog {
+            host: root
+        }
+    }
+    OnDemand {
         id: serverDialog
 
         LibraryServerDialog {
@@ -75,6 +82,7 @@ Column {
     readonly property bool server: (library?.kind ?? "local") !== "local"
     // signs in with a browser session, not an address and password
     readonly property bool session: OnlineCatalogService.sessionKinds.some(k => k.kind === library?.kind)
+    readonly property bool providerPlayback: capabilities.indexOf("providerPlayback") >= 0
     readonly property bool signInExpired: library?.errorCode === "signInExpired"
     // a session library that was added without an account
     readonly property bool anonymous: session && library?.anonymous === true
@@ -232,6 +240,19 @@ Column {
         }
 
         SettingsRow {
+            objectName: "subscriptionReconnect"
+            visible: root.providerPlayback && (root.library?.enabled ?? false)
+            title: I18n.tr("Account", "library page: the signed-in account of a session library")
+            subtitle: root.signInExpired ? Phrases.reason("signInExpired") : PlayerService.kindLabel(root.library?.kind ?? "")
+            subtitleColor: root.signInExpired ? Theme.error : Theme.surfaceVariantText
+            trailingBadge: I18n.tr("Sign in again", "library action that signs in to an expired library")
+            searchable: false
+            showChevron: true
+            clickable: true
+            onClicked: (subscriptionDialog.get() as LibraryDialog).signInAgain(root.library)
+        }
+
+        SettingsRow {
             visible: root.session
             title: I18n.tr("Account", "library page: the signed-in account of a session library")
             subtitle: root.anonymous ? I18n.tr("Without account", "state of an online library that isn't signed in") : root.signInExpired ? Phrases.reason("signInExpired") : accountChoices.current ? I18n.tr("Signed in as %1", "scrobbling account state, %1 is the user name").arg(accountChoices.label(accountChoices.current)) : root.library?.user ? I18n.tr("Signed in as %1", "scrobbling account state, %1 is the user name").arg(root.library.user) : ""
@@ -275,7 +296,7 @@ Column {
         }
 
         SettingsRow {
-            visible: root.server && !root.session
+            visible: root.server && !root.session && !root.providerPlayback
             title: I18n.tr("Server", "details field: the server address")
             subtitle: root.signInExpired ? Phrases.reason("signInExpired") : root.library?.user ? I18n.tr("Signed in as %1", "scrobbling account state, %1 is the user name").arg(root.library.user) : ""
             subtitleColor: root.signInExpired ? Theme.error : Theme.surfaceVariantText
@@ -343,7 +364,7 @@ Column {
     }
 
     ConnectionCard {
-        visible: root.server && !root.session
+        visible: root.server && !root.session && !root.providerPlayback
         libraryId: root.libraryId
     }
 
@@ -486,7 +507,7 @@ Column {
 
     // servers only, and only with a working offline cache: its status then has a limit
     SettingsGroup {
-        visible: PlayerService.isRemote(root.libraryId) && CacheService.cache.limit !== undefined
+        visible: CatalogService.cacheable(root.libraryId) && CacheService.cache.limit !== undefined
 
         SettingsRow {
             title: I18n.tr("Cached tracks", "library offline overview section")
