@@ -125,7 +125,10 @@ Item {
             field.text = "";
             PlayerService.search("");
             field.setFocus(false);
-            Router.openLink(reply);
+            if (reply.kind === "webPlayer")
+                SearchService.openWebPlayer(reply.service, reply.url);
+            else
+                Router.openLink(reply);
             return;
         }
         dismissed = true;

@@ -559,6 +559,12 @@ Item {
             width: parent.width - PlayerMetrics.pagePadding * 2
             spacing: PlayerMetrics.sectionSpacing
 
+            WebPlayers {
+                width: parent.width
+                active: root.shown && !root.full
+                query: root.query
+            }
+
             StyledText {
                 width: parent.width
                 visible: root.empty

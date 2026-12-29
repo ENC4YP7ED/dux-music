@@ -70,6 +70,7 @@ Dux Music is a music player for Linux in the look and feel of [Dux Shell](https:
 - **By folder, too.** Local sources also browse by their folders, with play and shuffle for everything below one. With one local source, Library has a Folders tab for them.
 - **Block** a song or an artist and it stops coming up by itself; with Sync favorites on, a blocked song is also disliked on YouTube Music.
 - **Yours to arrange.** Home shelves, page columns, custom pages and the navigation all change to fit how you listen.
+- **Spotify and Apple Music.** Open a [web player](docs/FEATURES.md#spotify-and-apple-music) from Search and control it from Dux Music. Requires a compatible Chromium browser.
 - **Bring playlists along.** Import a Spotify account export or a CSV list, check the uncertain matches, and sort playlists into folders.
 - **Backup.** Settings, sources, playlists, favorites and history go into one file, by hand or on a schedule, and come back whole or in parts, with undo. Logins stay out.
 - **Connected.** Casting to Chromecast, DLNA and Sonos, ListenBrainz and Last.fm scrobbling, hearts to ListenBrainz, Discord Rich Presence, MPRIS, an HTTP or SOCKS5 proxy and a `dmusic` command for every action.
@@ -197,6 +198,7 @@ Dux Music talks to the servers you add and, for the features below, to a few ser
 
 | Service | When | What is sent | Why |
 |---|---|---|---|
+| Spotify or Apple Music | Selecting a web player in Search | The search text or service link in the browser URL | Open that service in a separate window |
 | Your Subsonic or Jellyfin server | While the source exists | Your login, requests and the plays of its tracks; to (Open)Subsonic also the queue of that server's tracks and the position (Sync play queue, on by default) | Browse, stream, sync, scrobble and continue on another device |
 | YouTube Music | Once you add it | Requests, with your session when signed in; searches and streams go without it | Library, Home shelves, search, suggestions while typing and streams |
 | YouTube Music | Improved discovery (on in a new installation, after the notice) | Titles and artists of local and server songs, and followed artists of files and servers | Finding new music |

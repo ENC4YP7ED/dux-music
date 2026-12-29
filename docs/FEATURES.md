@@ -23,6 +23,25 @@ The full list of what Dux Music does. The [README](../README.md) has the short v
 - The same song in several sources: it plays from a file on this device before a server and before a stream, lossless before lossy, then by bitrate. Two tracks count as the same song only with the same title, version and main artist and lengths within 3 seconds, so live versions, remixes and edits stay apart. The song's menu lists the sources under Also in, and picking one is remembered. Settings > Sources > Preferred source picks one source instead; changing it forgets the picks. History, scrobbles, favorites and blocks stay with the song that was queued, and a copy that can't be played leaves the queued song's own stream. A file that is gone or can't be decoded isn't tried again until a restart; after a server didn't deliver, its copies are left out for 1 to 15 minutes. While the queued song's own source is offline, limits requests or its drive is gone, the song plays from a copy instead of being skipped. Backups keep the picks with the sources.
 - Large libraries: a track list shows its first rows at once and fills up while the rest loads; the order of a very long list is worked out a part at a time, so the window keeps answering.
 
+## Spotify and Apple Music
+
+Turn on online search in Settings > Privacy. Open Search and choose Spotify or Apple Music to open the service, search for the current text or follow an HTTPS link from that service. Typing alone sends nothing to these two players.
+
+Sign in and start playback in the browser window. Return to Search for the current title, artist and the controls the browser offers over MPRIS. Each service has its own queue. Dux Music's main transport, library sync, downloads and audio effects still apply only to its own sources.
+
+Dux Music looks for Chrome, Brave, Chromium, Edge or Vivaldi on PATH, in that order. Use a native Linux build with protected playback enabled. Access depends on the service, subscription and region. Sandboxed browsers may lack access to the profile directory or the session bus.
+
+The browser manages sign-in and site data in separate profiles under `$XDG_DATA_HOME/dmusic/web-players/` (normally `~/.local/share/dmusic/web-players/`). Dux requests a 128 MiB disk cache per profile. Browser site data is separate. Sign out inside each player. Closing Dux Music or disabling online search leaves open browser windows running. The search or link may appear in browser history and process arguments.
+
+```sh
+dmusic ipc webPlayer.open service=spotify query="Artist name"
+dmusic ipc webPlayer.open service=apple
+dmusic ipc webPlayer.status
+dmusic ipc webPlayer.control service=apple action=playPause
+```
+
+The other actions are `previous` and `next`. To test with local audio on a private display, run `make dev` and `scripts/test-web-players.sh` with Chrome or Chromium, Xvfb, xauth, dbus-run-session, Python 3 and FFmpeg installed.
+
 ## YouTube Music
 
 - Add source offers a card per kind. An Add pages step after adding YouTube Music offers its pages for the navigation.

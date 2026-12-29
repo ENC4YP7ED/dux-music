@@ -26,6 +26,13 @@ Singleton {
     // the window is asked to show what a link names
     signal linkRequested(var reply)
 
+    function openWebPlayer(service: string, query: string): void {
+        DaemonBridge.request("webPlayer.open", {
+            "service": service,
+            "query": query
+        }, I18n.tr("Couldn't open the web player.", "browser launch or link error"));
+    }
+
     function update(text) {
         const query = (text ?? "").trim();
         // a link that couldn't be read is asked again
@@ -45,6 +52,21 @@ Singleton {
             loadRecent();
         } else if (SearchPopup.isLink(query)) {
             own = [];
+            const player = SearchPopup.webPlayer(query);
+            if (player) {
+                _ask("webPlayer.status", {}, reply => {
+                    root.link = reply.available && UiConfig.onlineSearchOn && SettingsService.searchAllowed ? {
+                        "kind": "webPlayer",
+                        "service": player,
+                        "url": query,
+                        "title": player === "spotify" ? I18n.tr("Open in Spotify", "pasted web player link") : I18n.tr("Open in Apple Music", "pasted web player link")
+                    } : {
+                        "code": "linkUnsupported",
+                        "error": true
+                    };
+                });
+                return;
+            }
             _ask("links.resolve", {
                 "link": query
             }, reply => root.link = reply);

@@ -5,6 +5,14 @@
 const maxRows = 8;
 
 // a text that is one web address: it is opened, not searched for
+function webPlayer(text) {
+    if (/^https:\/\/open\.spotify\.com(?:[/?#]|$)/i.test(text))
+        return "spotify";
+    if (/^https:\/\/music\.apple\.com(?:[/?#]|$)/i.test(text))
+        return "apple";
+    return "";
+}
+
 function isLink(text) {
     return /^https?:\/\/\S+$/i.test((text ?? "").trim());
 }

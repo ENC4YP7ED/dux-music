@@ -3,7 +3,12 @@ const fs = require("fs");
 const path = require("path");
 
 const src = fs.readFileSync(path.join(__dirname, "../Services/SearchPopup.js"), "utf8").replace(".pragma library", "");
-const P = new Function(src + "; return { isLink, rows, step, keeps, openRow };")();
+const P = new Function(src + "; return { webPlayer, isLink, rows, step, keeps, openRow };")();
+
+assert.strictEqual(P.webPlayer("https://open.spotify.com/track/1"), "spotify");
+assert.strictEqual(P.webPlayer("https://music.apple.com/de/album/1"), "apple");
+for (const link of ["https://music.apple.com.example.org", "https://open.spotify.com@example.org", "http://open.spotify.com", "https://music.youtube.com"])
+    assert.strictEqual(P.webPlayer(link), "");
 
 // what counts as a pasted link
 for (const t of ["https://youtu.be/dQw4w9WgXcQ", "  HTTP://music.youtube.com/playlist?list=PL1 \n", "https://example.com/x"])

@@ -1407,6 +1407,13 @@
     "comment": ""
   },
   {
+    "term": "Apple Music",
+    "translation": "",
+    "context": "web player",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Approve Dux Music on Last.fm",
     "translation": "",
     "context": "Last.fm sign-in step",
@@ -2870,6 +2877,13 @@
     "comment": ""
   },
   {
+    "term": "Couldn't control the web player.",
+    "translation": "",
+    "context": "browser playback error",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Couldn't copy the link",
     "translation": "",
     "context": "toast when an item has no web link",
@@ -3125,6 +3139,13 @@
     "term": "Couldn't open the source",
     "translation": "",
     "context": "library error",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Couldn't open the web player.",
+    "translation": "",
+    "context": "browser launch or link error",
     "reference": "",
     "comment": ""
   },
@@ -7070,6 +7091,20 @@
     "comment": ""
   },
   {
+    "term": "Open in Apple Music",
+    "translation": "",
+    "context": "pasted web player link",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Open in Spotify",
+    "translation": "",
+    "context": "pasted web player link",
+    "reference": "",
+    "comment": ""
+  },
+  {
     "term": "Open now playing",
     "translation": "",
     "context": "now playing bar button",
@@ -9726,6 +9761,13 @@
     "term": "Speed dial",
     "translation": "",
     "context": "home shelf of shuffle and pinned entries",
+    "reference": "",
+    "comment": ""
+  },
+  {
+    "term": "Spotify",
+    "translation": "",
+    "context": "web player",
     "reference": "",
     "comment": ""
   },

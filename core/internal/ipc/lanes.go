@@ -266,6 +266,7 @@ var lanes = map[string]access{
 	"artistInfo.status": reads(laneArtists, laneSettings), "artistInfo.setKey": writes(laneArtists),
 	"discord.cover": reads(laneLibs, laneSettings), "system.components": reads(laneSettings),
 	"appearance.colorScheme": {}, "appearance.windowRadius": {},
+	"webPlayer.open": {writes: []string{laneUI}, reads: []string{laneSettings}}, "webPlayer.status": {}, "webPlayer.control": writes(laneUI),
 	"winrules.status": reads(laneRules), "winrules.set": writes(laneRules),
 	"ui.status": reads(laneUI), "ui.show": writes(laneUI), "ui.closing": writes(laneUI), "ui.window": writes(laneUI), "track.reveal": writes(laneUI, laneLibs),
 }
