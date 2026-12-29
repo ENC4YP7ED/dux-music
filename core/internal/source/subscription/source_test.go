@@ -35,10 +35,12 @@ func (m *memory) Delete(string) error                { m.value = ""; return nil 
 
 func catalogTransport(kind string) transport {
 	return transport(func(r *http.Request) (*http.Response, error) {
-		if kind == Apple && (r.Header.Get("Authorization") != "Bearer developer" || r.Header.Get("Music-User-Token") != "user") {
+		if kind == Apple && (r.Header.Get("Authorization") != "Bearer developer" ||
+			r.Header.Get("Music-User-Token") != "user" || r.Header.Get("Origin") != "http://127.0.0.1:43829") {
 			return response(403, ""), nil
 		}
-		if kind == Spotify && (r.Header.Get("Authorization") != "Bearer access" || r.Header.Get("Music-User-Token") != "") {
+		if kind == Spotify && (r.Header.Get("Authorization") != "Bearer access" ||
+			r.Header.Get("Music-User-Token") != "" || r.Header.Get("Origin") != "") {
 			return response(403, ""), nil
 		}
 		v, ok := fixture[r.URL.RequestURI()]

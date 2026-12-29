@@ -189,6 +189,8 @@ func (c *client) get(ctx context.Context, path string, out any) error {
 	if c.kind == Spotify {
 		req.Header.Set("Authorization", "Bearer "+a.Access)
 	} else {
+		// A developer token can be scoped to the origin that hosts musickit.py's page.
+		req.Header.Set("Origin", "http://127.0.0.1:43829")
 		req.Header.Set("Authorization", "Bearer "+a.Developer)
 		req.Header.Set("Music-User-Token", a.User)
 	}
