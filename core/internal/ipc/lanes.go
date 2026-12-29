@@ -43,6 +43,7 @@ const (
 	laneRules       = "winrules"
 	laneUI          = "ui"
 	laneSubscribe   = "subscriptions"
+	laneCancelAuth  = "subscriptionCancel"
 	laneSearches    = "searches"
 	laneSearchAsk   = "searchAsk"
 	laneBackup      = "backup"
@@ -187,7 +188,8 @@ var lanes = map[string]access{
 	// library's pages don't wait for a server that may not answer.
 	"tracks.copies": reads(laneLibs), "tracks.pickCopy": writes(lanePlay, laneLibs),
 	"libraries.list": reads(laneLibs), "libraries.ping": reads(laneLibs),
-	"libraries.add":    writes(laneNewLibrary),
+	"libraries.add":        writes(laneNewLibrary),
+	"subscription.connect": writes(laneNewLibrary), "subscription.cancel": writes(laneCancelAuth),
 	"libraries.remove": writes(laneLibs), "libraries.scan": writes(laneLibs),
 	"libraries.update": writes(laneLibs), "libraries.setEnabled": writes(laneLibs),
 	"libraries.setConnection": writes(laneLibs),
@@ -276,6 +278,9 @@ func accessOf(method string, p map[string]any) (access, bool) {
 	// not hold the settings and playback lanes.
 	if _, ok := p["startAtLogin"]; ok && method == "settings.set" && len(p) == 1 {
 		return writes(laneLogin), true
+	}
+	if method == "subscription.connect" && Str(p, "library") != "" {
+		return writes(laneLibs), true
 	}
 	a, ok := lanes[method]
 	// Playing a playlist or the favorites must see the changes sent before.

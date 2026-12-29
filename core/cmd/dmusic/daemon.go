@@ -41,6 +41,7 @@ import (
 	"github.com/Conava/dux-music/core/internal/source"
 	"github.com/Conava/dux-music/core/internal/source/jellyfin"
 	"github.com/Conava/dux-music/core/internal/source/local"
+	"github.com/Conava/dux-music/core/internal/source/subscription"
 	"github.com/Conava/dux-music/core/internal/source/subsonic"
 	"github.com/Conava/dux-music/core/internal/source/ytmusic"
 	"github.com/Conava/dux-music/core/internal/sponsorblock"
@@ -176,10 +177,12 @@ func runDaemon() (*relaunch, error) {
 
 	kindOptions := map[string][]string{local.Kind: {source.ConfigSubfolders}}
 	registry := source.Registry{
-		local.Kind:    local.Factory(store),
-		subsonic.Kind: subsonic.Factory,
-		jellyfin.Kind: jellyfin.Factory,
-		ytmusic.Kind:  ytmusic.Factory,
+		local.Kind:           local.Factory(store),
+		subsonic.Kind:        subsonic.Factory,
+		jellyfin.Kind:        jellyfin.Factory,
+		ytmusic.Kind:         ytmusic.Factory,
+		subscription.Spotify: subscription.Factory,
+		subscription.Apple:   subscription.Factory,
 	}
 	meter := loudness.Find(true)
 	cur := prefs.Get()
