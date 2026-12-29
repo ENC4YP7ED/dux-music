@@ -665,6 +665,7 @@ func (b *builder) read(name string, v any) error {
 // dropSignIn removes what only works with values kept in the keyring, or a
 // file of this device.
 func dropSignIn(config map[string]any) {
+	delete(config, source.ConfigPlaybackProfile)
 	delete(config, source.ConfigHeaders)
 	delete(config, source.ConfigClientCert)
 }
@@ -719,6 +720,12 @@ func (b *builder) changedServers(s *library.Store, libs []source.Library) error 
 		}
 		if !b.undo {
 			keepKnown(l.Config, cur[i].Config)
+		}
+		// A backup can predate the most recent sign-in on this device.
+		if profile, ok := cur[i].Config[source.ConfigPlaybackProfile]; !forget && ok {
+			l.Config[source.ConfigPlaybackProfile] = profile
+		} else {
+			delete(l.Config, source.ConfigPlaybackProfile)
 		}
 		if forget {
 			dropSignIn(l.Config)

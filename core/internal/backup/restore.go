@@ -16,6 +16,7 @@ import (
 	"github.com/duxlabs-dev/dux-go/log"
 
 	"github.com/Conava/dux-music/core/internal/cache"
+	"github.com/Conava/dux-music/core/internal/source"
 )
 
 // Restoring takes two steps, since nothing is swapped under a running daemon.
@@ -414,6 +415,13 @@ func finish(d Dirs, secrets Secrets) (*Result, error) {
 		// A keyring locked meanwhile hides entries and reports them removed.
 		if err := secrets.Check(); err != nil {
 			return drop(&refusal{reason: reasonLogins, err: fmt.Errorf("the keyring was locked while logins were removed, nothing else changed: %w", err)})
+		}
+		for _, id := range c.Forget {
+			if dir := source.PlaybackDir(d.State, id); dir != "" {
+				if err := os.RemoveAll(dir); err != nil {
+					log.Warnf("restore: could not remove the playback profile for %s: %v", id, err)
+				}
+			}
 		}
 		c.Forgotten = true
 		if err := writeJSON(d.commitPath(), c); err != nil {

@@ -601,3 +601,39 @@ func TestALibraryThatMovedLosesTheOldServersData(t *testing.T) {
 		}
 	})
 }
+
+func TestRestoreUsesThisDevicesPlaybackProfile(t *testing.T) {
+	account := func(kind, profile string) source.Library {
+		return source.Library{ID: libID, Name: "Music", Kind: kind, Enabled: true,
+			Config: map[string]any{source.ConfigPlaybackProfile: profile}}
+	}
+	from := newDirs(t)
+	setLibrary(t, from, account("spotify", "retired"), "")
+	file := create(t, from)
+	for _, tt := range []struct {
+		name, current, want string
+	}{
+		{"signed in again since the backup", "spotify", "active"},
+		{"new device", "", ""},
+		{"different service", "applemusic", ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			d := newDirs(t)
+			before := account(tt.current, "active")
+			if tt.current != "" {
+				setLibrary(t, d, before, "")
+				require.NoError(t, os.MkdirAll(before.PlaybackProfile(d.State), 0700))
+			}
+			restore(t, d, file, map[string]string{"libraries": Replace})
+			ls, _ := libraries(t, d)
+			require.Len(t, ls, 1)
+			got, _ := ls[0].Config[source.ConfigPlaybackProfile].(string)
+			require.Equal(t, tt.want, got)
+			if tt.want != "" {
+				require.DirExists(t, before.PlaybackProfile(d.State))
+			} else {
+				require.NoDirExists(t, source.PlaybackDir(d.State, libID))
+			}
+		})
+	}
+}
