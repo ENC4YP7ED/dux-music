@@ -504,8 +504,8 @@ Singleton {
             return;
         // in list order, so turning shuffle off restores it; a longer list only has room for a sample, whole
         // albums drawn at random for an album list
-        const long = list.length > PlayerMetrics.queueRefsMax;
-        const tracks = !long ? list : ctx.albums === true ? Catalog.albumSample(list, PlayerMetrics.queueRefsMax) : Catalog.shuffled(list).slice(0, PlayerMetrics.queueRefsMax);
+        const needsSample = list.length > PlayerMetrics.queueRefsMax;
+        const tracks = !needsSample ? list : ctx.albums === true ? Catalog.albumSample(list, PlayerMetrics.queueRefsMax) : Catalog.shuffled(list).slice(0, PlayerMetrics.queueRefsMax);
         _start({
             "context": ctx,
             "method": "player.play",
