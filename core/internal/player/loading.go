@@ -91,6 +91,10 @@ func (p *Player) stream(uid uint64) (Stream, bool) {
 // keepStream keeps a resolved stream; one without any gain is probed, and
 // the gain applies once it is in.
 func (p *Player) keepStream(it Item, st Stream) {
+	if st.Playback != nil {
+		p.streams[it.UID] = st
+		return
+	}
 	if old := p.streams[it.UID]; old.gone && st.GainDB == nil {
 		st.GainDB = old.GainDB
 	}
@@ -174,7 +178,7 @@ func (p *Player) Repick(ctx context.Context, refs []source.Ref, now bool) error 
 			delete(p.streams, cur.UID)
 		}
 		if hit(cur) && on && now {
-			if p.remote != nil {
+			if p.receiver() != nil {
 				if r, ok := p.remote.(interface{ Reread() }); ok {
 					r.Reread()
 					p.loadRemote(p.pos)
@@ -391,7 +395,10 @@ func (p *Player) load(ctx context.Context, start float64, play, reload bool) err
 	p.stopFade()
 	p.cancelLoad()
 	p.cueing = false
-	if p.remote != nil {
+	if p.providerSession() != nil {
+		p.stop(ctx)
+	}
+	if p.receiver() != nil {
 		p.tellDue(it)
 		p.loadRemote(start)
 		if play {
@@ -667,6 +674,10 @@ func (p *Player) cancelLoad() {
 // open plays it on the main mpv from start, replacing what plays there. On
 // failure nothing plays, so the queue and mpv agree.
 func (p *Player) open(ctx context.Context, it Item, st Stream, start float64, play bool) error {
+	if st.Playback != nil {
+		p.openSession(ctx, it, st, start, play)
+		return nil
+	}
 	head, _ := trimmed(p.opts, st.Silence, false, false)
 	from := start
 	if from == 0 {

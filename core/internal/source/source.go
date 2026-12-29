@@ -1244,6 +1244,7 @@ type SessionSignIn interface {
 const (
 	CapBrowse          = "browse"             // Browser: artists, albums, search
 	CapCover           = "cover"              // CoverArt
+	CapPlayback        = "providerPlayback"   // Playback: audio stays in the provider engine
 	CapScan            = "scan"               // Scanner or CatalogSync
 	CapPing            = "ping"               // Pinger
 	CapPlaylists       = "playlists"          // Playlists: read server playlists
@@ -1286,6 +1287,7 @@ func Capabilities(src Source) []string {
 	}{
 		{CapBrowse, is[Browser](src)},
 		{CapCover, is[CoverArt](src)},
+		{CapPlayback, is[Playback](src)},
 		{CapScan, is[Scanner](src) || is[CatalogSync](src)},
 		{CapPing, is[Pinger](src)},
 		{CapPlaylists, is[Playlists](src)},

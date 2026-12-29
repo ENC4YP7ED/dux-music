@@ -56,7 +56,7 @@ func (m *Manager) Stream(ctx context.Context, ref source.Ref) (player.Stream, er
 func (m *Manager) streamOf(ctx context.Context, ref source.Ref) (player.Stream, error) {
 	st, err := m.stream(ctx, ref)
 	off := m.offline.Load()
-	if err != nil || st.GainDB != nil || off == nil || !m.Server(ref.Library) {
+	if err != nil || st.Playback != nil || st.GainDB != nil || off == nil || !m.Server(ref.Library) {
 		return st, err
 	}
 	if gain, ok := (*off).ProbedGain(ctx, ref); ok {
@@ -81,6 +81,12 @@ func (m *Manager) stream(ctx context.Context, ref source.Ref) (player.Stream, er
 	src, err := m.get(ref.Library)
 	if err != nil {
 		return player.Stream{}, err
+	}
+	if renderer, ok := src.(source.Playback); ok {
+		if source.IsForReceiver(ctx) {
+			return player.Stream{}, source.ErrUnsupported
+		}
+		return player.Stream{Playback: renderer}, nil
 	}
 	var url string
 	if ps, ok := src.(source.PlayableStream); ok && m.playableList() != nil {

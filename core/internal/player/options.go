@@ -30,6 +30,9 @@ func (p *Player) Configure(ctx context.Context, o Options) error {
 			p.followSetting()
 		}
 		p.opts = o
+		if session := p.providerSession(); session != nil {
+			session.SetVolume(p.providerVolume())
+		}
 		p.idleTimer = nil
 		if sysErr == nil {
 			p.sysVolume, p.sysMuted = vol, muted
@@ -86,7 +89,7 @@ func (p *Player) SetRepeat(ctx context.Context, mode string) error {
 				return fmt.Errorf("couldn't change repeat: %w", err)
 			}
 		}
-		if p.remote != nil {
+		if p.receiver() != nil {
 			p.tellRepeat()
 		}
 		p.syncNext(ctx)

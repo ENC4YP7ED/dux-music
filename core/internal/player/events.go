@@ -16,6 +16,9 @@ import (
 )
 
 func (p *Player) handle(m message) {
+	if p.providerSession() != nil {
+		return
+	}
 	switch m.Event {
 	case "property-change":
 		// The value is already known, but trySetProp leaves the status to the event.

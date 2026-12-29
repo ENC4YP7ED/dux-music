@@ -101,6 +101,18 @@ func (p *Player) SetAudioOutput(ctx context.Context, device string, env []string
 	})
 }
 
+type playbackControl interface {
+	SetPaused(paused bool)
+	Seek(pos float64)
+	SetVolume(level float64)
+	Stop()
+}
+
+func (p *Player) receiver() Remote {
+	r, _ := p.remote.(Remote)
+	return r
+}
+
 // Remote plays the queue on another device (a cast receiver). While one is
 // attached, mpv stays idle and every transport command goes to the remote.
 // Its methods are called on the player loop and must not block.
@@ -110,15 +122,12 @@ type Remote interface {
 	// ends there and doesn't loop). start < 0 is a queue edit while
 	// items[index] plays on.
 	Load(items []Item, index int, start float64, final bool)
-	SetPaused(paused bool)
-	Seek(pos float64)
-	SetVolume(level float64)
+	playbackControl
 	// SetLoop mirrors repeat all: the remote starts over after the last item.
 	SetLoop(on bool)
 	// NextDue names the entry that starts within dueAhead, 0 for none: the
 	// remote asks again for its stream if it couldn't get it ahead.
 	NextDue(uid uint64)
-	Stop()
 }
 
 // SetRemote hands playback to r at the current track and position, playing,
@@ -126,6 +135,12 @@ type Remote interface {
 // reported position, playing when resume is set.
 func (p *Player) SetRemote(ctx context.Context, r Remote, resume bool) error {
 	return p.doPlay(ctx, func(ctx context.Context) error {
+		if p.providerSession() != nil {
+			if r == nil {
+				return nil
+			}
+			return source.ErrUnsupported
+		}
 		if r == nil {
 			if p.remote == nil {
 				return nil
@@ -165,7 +180,7 @@ func (p *Player) SetRemote(ctx context.Context, r Remote, resume bool) error {
 // doesn't wait for a stream being looked up.
 func (p *Player) RemoteFailed(ctx context.Context, played, paused bool) error {
 	return p.do(ctx, func(ctx context.Context) error {
-		if p.remote == nil {
+		if p.receiver() == nil {
 			return nil
 		}
 		held := p.before.held || played
@@ -199,7 +214,7 @@ func (p *Player) RemoteFailed(ctx context.Context, played, paused bool) error {
 // Otherwise the cast goes on.
 func (p *Player) RemoteRanOut(ctx context.Context, uid uint64) error {
 	return p.doPlay(ctx, func(ctx context.Context) error {
-		if p.remote == nil || uid != p.queue.currentUID() || !p.stopsAtEnd() {
+		if p.receiver() == nil || uid != p.queue.currentUID() || !p.stopsAtEnd() {
 			return nil
 		}
 		_, more := p.queue.Peek()
@@ -218,7 +233,7 @@ func (p *Player) RemoteRanOut(ctx context.Context, uid uint64) error {
 // when unknown).
 func (p *Player) RemoteUpdate(ctx context.Context, uid uint64, pos float64, paused bool, volume float64) error {
 	return p.do(ctx, func(ctx context.Context) error {
-		if p.remote == nil {
+		if p.receiver() == nil {
 			return nil
 		}
 		if uid != p.queue.currentUID() && p.queue.Has(uid) {
@@ -334,7 +349,7 @@ func (p *Player) loadRemote(start float64) {
 	}
 	p.tellRepeat()
 	items, index, final := p.remoteQueue()
-	p.remote.Load(items, index, start, final)
+	p.receiver().Load(items, index, start, final)
 	p.publishQueue()
 	p.publishStatus()
 }
@@ -342,7 +357,7 @@ func (p *Player) loadRemote(start float64) {
 // tellRepeat mirrors repeat to the remote.
 func (p *Player) tellRepeat() {
 	mode := p.queue.Repeat()
-	p.remote.SetLoop(mode == RepeatAll)
+	p.receiver().SetLoop(mode == RepeatAll)
 	if r, ok := p.remote.(interface{ SetRepeatOne(on bool) }); ok {
 		r.SetRepeatOne(mode == RepeatOne)
 	}
@@ -402,7 +417,7 @@ func (p *Player) crossfadeNext() bool {
 	}
 	cur, ok := p.queue.Current()
 	next, more := p.queue.Upcoming()
-	if !ok || !more || next.UID == cur.UID {
+	if !ok || !more || next.UID == cur.UID || p.streams[next.UID].Playback != nil {
 		return false
 	}
 	return !joins(cur, next)

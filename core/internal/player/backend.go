@@ -168,7 +168,9 @@ func (p *Player) optionProps() []prop {
 
 // system says volume and mute act on the system output. A remote has its
 // own volume.
-func (p *Player) system() bool { return p.systemTarget() && p.remote == nil }
+func (p *Player) system() bool {
+	return p.systemTarget() && p.receiver() == nil
+}
 
 // systemTarget says the same of playback on this computer, also while a remote
 // plays: mpv then stays at 100, unmuted.

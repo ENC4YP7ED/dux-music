@@ -20,12 +20,15 @@ func (p *Player) syncNext(ctx context.Context) {
 	if p.ahead.uid != next.UID && p.ahead.uid != p.queue.currentUID() {
 		p.dropAhead()
 	}
-	if p.remote != nil && p.active {
+	if p.providerSession() != nil {
+		return
+	}
+	if r := p.receiver(); r != nil && p.active {
 		if p.dueNext != next.UID {
-			p.remote.NextDue(0)
+			r.NextDue(0)
 		}
 		items, index, final := p.remoteQueue()
-		p.remote.Load(items, index, -1, final)
+		r.Load(items, index, -1, final)
 		return
 	}
 	if !p.active {
@@ -70,6 +73,9 @@ func (p *Player) syncNext(ctx context.Context) {
 	st, resolved := p.stream(want.UID)
 	if !resolved {
 		p.prefetch(want)
+		return
+	}
+	if st.Playback != nil {
 		return
 	}
 	cur, _ := p.queue.Current()
@@ -171,8 +177,8 @@ func (p *Player) lastCall() {
 		p.tellDue(cur, next)
 		p.dueNext = next.UID
 		p.warmOfftopic(next)
-		if p.remote != nil {
-			p.remote.NextDue(next.UID)
+		if r := p.receiver(); r != nil {
+			r.NextDue(next.UID)
 		}
 	}
 	if p.remote != nil {
@@ -244,8 +250,8 @@ func (p *Player) dropAhead() {
 // nothing once playback has stopped.
 func (p *Player) tellDue(items ...Item) {
 	p.dueNext = 0
-	if p.remote != nil && len(items) < 2 {
-		p.remote.NextDue(0)
+	if r := p.receiver(); r != nil && len(items) < 2 {
+		r.NextDue(0)
 	}
 	t, ok := p.cfg.Resolver.(DueTeller)
 	if !ok {

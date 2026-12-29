@@ -79,7 +79,7 @@ func (p *Player) seek(ctx context.Context, pos float64, relative, jump bool) err
 			pos += p.pos
 		}
 		p.placeAt(max(pos, 0), -1)
-		p.castSeek, p.castSeeking = p.pos, true
+		p.castSeek, p.castSeeking = p.pos, p.receiver() != nil
 		p.remote.Seek(p.pos)
 		return nil
 	}

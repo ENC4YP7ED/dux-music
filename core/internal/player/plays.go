@@ -41,7 +41,7 @@ func (p *Player) beginPlay(uid uint64, start, at float64) {
 		}
 		p.heardPos = at
 		p.listen.halt = ""
-		p.listen.Cast = p.listen.Cast || p.remote != nil
+		p.listen.Cast = p.listen.Cast || p.receiver() != nil
 		return
 	}
 	p.endListen(p.turn.end)

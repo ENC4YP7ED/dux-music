@@ -23,7 +23,10 @@ func (p *Player) stop(ctx context.Context) {
 		cancel()
 	}
 	clear(p.probes)
-	if p.remote != nil {
+	if session := p.providerSession(); session != nil {
+		session.Stop()
+		p.leaveSession(ctx)
+	} else if p.remote != nil {
 		p.remote.Stop()
 		p.remote = nil
 	}

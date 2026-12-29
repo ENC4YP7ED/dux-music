@@ -53,7 +53,7 @@ func (p *Player) status() Status {
 		Continuing: p.cfg.Continue != nil && p.continueMode() != "",
 		Ended:      p.ended && !p.waiting(),
 		Fresh:      !p.everQueued(),
-		Casting:    p.remote != nil,
+		Casting:    p.receiver() != nil,
 
 		Backend:        p.backend,
 		CanCrossfade:   !p.builtin(),
@@ -63,6 +63,14 @@ func (p *Player) status() Status {
 		VolumeMax:      p.opts.VolumeMax,
 		Seekable:       !p.noSeek || p.remote != nil,
 		CanFade:        !p.noGain,
+	}
+	if p.providerSession() != nil {
+		st.CanCrossfade, st.CanRoute, st.CanChangeSpeed, st.CanFade = false, false, false, false
+		st.Speed = 1
+		if !p.system() {
+			st.VolumeMax = min(100, st.VolumeMax)
+			st.Volume = min(st.Volume, st.VolumeMax)
+		}
 	}
 	if p.system() {
 		st.Volume, st.Muted, st.VolumeTarget = p.sysVolume, p.sysMuted, VolumeSystem
@@ -79,14 +87,14 @@ func (p *Player) status() Status {
 		st.Position = p.pos
 		return st
 	}
-	if it, ok := p.queue.Current(); ok && p.remote == nil {
+	if it, ok := p.queue.Current(); ok && p.receiver() == nil {
 		if s, kept := p.streams[it.UID]; kept {
 			st.PlaysFrom = s.track(it.Track).Library
 		}
 	}
 	st.State = StatePlaying
 	st.Waiting = p.waiting()
-	st.Loading = p.loading != nil || st.Waiting
+	st.Loading = p.loading != nil || st.Waiting || p.providerSession() != nil && !p.providerSession().ready
 	if p.halted() {
 		st.State = StatePaused
 	}

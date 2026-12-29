@@ -55,6 +55,18 @@ func (p *Player) SetVolume(ctx context.Context, v float64, relative bool) error 
 			v += cur
 		}
 		v = min(max(v, 0), p.opts.VolumeMax)
+		if provider := p.providerSession(); provider != nil {
+			v = min(v, 100)
+			if !p.muted {
+				provider.SetVolume(v)
+			}
+			p.volume = v
+			if p.proc != nil {
+				_, _ = p.proc.conn.command(ctx, "set_property", "volume", v)
+			}
+			p.publishStatus()
+			return nil
+		}
 		if p.remote != nil {
 			p.remote.SetVolume(v)
 			p.castVolume = v

@@ -120,7 +120,7 @@ func (p *Player) openListen(at float64) {
 	p.listens++
 	p.listen = listening{open: true, Listen: Listen{
 		Seq: p.listens, Track: it.Track, Start: p.startedAt.Unix(), From: at, To: at, Duration: it.Track.Duration,
-		Began: began, Origin: origin, Auto: it.Auto, Added: it.Added, Why: it.Why, Shuffle: p.queue.Shuffle(), Cast: p.remote != nil,
+		Began: began, Origin: origin, Auto: it.Auto, Added: it.Added, Why: it.Why, Shuffle: p.queue.Shuffle(), Cast: p.receiver() != nil,
 	}}
 }
 

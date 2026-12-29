@@ -84,10 +84,11 @@ const (
 // estimate to play at while there is none, which is never stored; Silence is
 // the file's measured leading and trailing silence.
 type Stream struct {
-	URL     string
-	GainDB  *float64
-	GuessDB *float64
-	Silence loudness.Silence
+	Playback source.Playback
+	URL      string
+	GainDB   *float64
+	GuessDB  *float64
+	Silence  loudness.Silence
 	// Copy is set when the audio is another library's copy of the song: gain,
 	// silence and format are that copy's.
 	Copy *source.Track
@@ -484,9 +485,9 @@ type Player struct {
 	// ended is set when the queue played out to its end.
 	ended  bool
 	runCtx context.Context
-	// remote, when set, plays instead of mpv. castVolume is its volume, -1
-	// until it is known; volume stays the app's own, which mpv plays at.
-	remote     Remote
+	// A provider session renders locally. Only a cast receiver owns a
+	// separate volume and needs a copy of the queue.
+	remote     playbackControl
 	castVolume float64
 	// audioDevice is mpv's audio-device; audioEnv is extra environment for
 	// mpv (PIPEWIRE_PROPS), which only a restart applies.
